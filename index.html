@@ -2805,14 +2805,16 @@ SH.gerak=e=>{const d=GES.d[e.pointerId];if(d)d.g=Math.max(d.g,Math.hypot(e.clien
  if(SH.jn){SH.jy=Math.max(SH.jy,y);if(SH.jy-y>30)SH.lepasJunam()}
  /* seret ke tepi. Masa leret menegak, gerakan sisi yang kecil diabaikan supaya Maple tak terlari lorong */
  const f=q[0],vx=Math.abs(x-f[1]),vy=Math.abs(y-f[2]);if(vy>12&&vy>vx*1.3){SH.x0+=x-lx;return}
- const L=SH.had(),t=SH.u0+(x-SH.x0)*(P.tanah?14.5:16)/Math.min(SK.w,520);SH.u=had(t,-L,L);if(t!==SH.u){SH.x0=x;SH.u0=SH.u}};
+ const L=SH.had(),t=SH.u0+(x-SH.x0)*SH.peka/Math.min(SK.w,520);SH.u=had(t,-L,L);if(t!==SH.u){SH.x0=x;SH.u0=SH.u}};
 SH.naik=e=>{SH.btn.delete(e.pointerId);const d=GES.d[e.pointerId];delete GES.d[e.pointerId];if(GES.mod&&e.pointerId===GES.id)GES.id=null;else if(d&&d.g<16&&G.t0-d.t<.26&&e.type==='pointerup'){GES.akhir=G.t0;GES.ax=d.x;GES.ay=d.y}if(e.pointerId===SH.id){SH.id=null;SH.lepasJunam()}};
 /* setiap langkah fizik: tuju garis yang jari tunjuk, dan luruskan semula sebelum terlajak */
 SH.fizik=()=>{I.jy=-1;const m=G.siapa==='m';if(m&&SH.mau&&!I.kunci&&P.tanah&&G.tolak>.55&&P.sp>5){I.kunci=true;rupaButang()}
  if(G.tolak<.42&&G.ke!==undefined)SH.asal(had(G.ke,-4.4,4.4));if(G.tarik>0){I.jx=0;SH.asal(had(P.u,-3,3));return}
  const L=SH.had(),e=had(SH.u,-L,L)-P.u,v=Math.max(P.sp,8),g=aktif(),bl=(P.tanah?g?1.9:4.6:g?1.3:2)*SH.lincah,h=haluan(P.s+P.sp*.05),a=had(Math.sign(e)*Math.min(Math.abs(e)*6.5/v,Math.sqrt(1.5*bl*Math.abs(e)/v)),-.72,.72),r=had(sud(P.yaw-h)+a,-1,1);
  I.jx=Math.tan(r)/(g||!m?m?.9:.8:1)};
-SH.lincah=1.65;
+SH.lincah=1.65;SH.peka=27;
+/* gelincir terus ke garis jari, jadi Maple sampai hampir serentak dengan jari. Cebun lembut sikit supaya masih rasa terbang */
+SH.gelincir=(u,dt)=>{if(G.tolak<.42||G.tarik>0)return 0;const L=SH.had(),e=had(SH.u,-L,L)-u,v=P.tanah||G.siapa==='m'?52:36;/* hanyutan masa selekoh dibatalkan, supaya selekoh tak lawan jari */const h=haluan(P.s),hn=(P.DX*Math.cos(h)-P.DZ*Math.sin(h))*P.sp*dt;return had(e*(1-Math.exp(-dt*(G.siapa==='m'?20:13))),-v*dt,v*dt)-hn};
 /* tangan penunjuk di skrin untuk petua dan tutorial */
 SH.tunjuk=k=>{if(SH.tk===k)return;SH.tk=k;const e=$('shT');e.className=k?'g_'+k:'tutup'};
 SH.hud=a=>{if(!SH.on)return;const L=G.mode==='latih'&&LTH.tunjuk?LANGKAH[LTH.i].sh:null;SH.tunjuk(G.mode==='latih'?L||null:RUSH.aktif?'ketik':TPS.q&&(G.ajar.tepis||0)<4?'atas':a&&a[1]==='lompat'?G.siapa==='m'&&P.tanah?'atas':'bawah':null)};
@@ -2908,6 +2910,7 @@ function langkah(dt){
  /* pd: ada trek di bawah. at: masih cukup tinggi untuk mendarat. Tepi trek ada dinding lembut, di tanah dan di udara. */
  const pd=adaTanah(s),gp=pd?tinggi(s)+lentik(had(u,-W,W)):0,at=pd&&P.y>gp-2.1;
  if((P.tanah||at&&!G.tarik&&Math.abs(u)<=W+.2)&&Math.abs(u)>4.7){const t=(Math.abs(u)-4.7)*Math.sign(u),k=Math.min(1,dt*9);P.X-=Math.cos(h)*t*k;P.Z+=Math.sin(h)*t*k;u-=t*k;const kl=P.DX*Math.cos(h)-P.DZ*Math.sin(h);if(kl*Math.sign(u)>0){P.DX-=Math.cos(h)*kl*k*1.4;P.DZ+=Math.sin(h)*kl*k*1.4;const q=Math.hypot(P.DX,P.DZ)||1;P.DX/=q;P.DZ/=q}}
+ if(SH.on){const k=SH.gelincir(u,dt);P.X+=Math.cos(h)*k;P.Z-=Math.sin(h)*k;u+=k}
  if(G.tolak<.42&&G.ke!==undefined){const k=(G.ke-u)*Math.min(1,dt*11);P.X+=Math.cos(h)*k;P.Z-=Math.sin(h)*k;u+=k}
 
  /* di udara: makin jauh ke tepi makin berat, terlepas je terus kena tarik balik ke trek */
