@@ -2778,8 +2778,9 @@ const catatPrt=v=>{PRT.kata=v;try{localStorage.setItem('toleh_peranti',v)}catch(
 Object.assign(SH,{mau:false,u:0,id:null,x:0,x0:0,u0:0,y:0,buf:[],arah:0,yp:0,td:0,jn:0,jy:0,btn:new Set(),lama:null});
 try{SH.lama=localStorage.getItem('toleh_cara');SH.on=SH.lama==='satu'&&tunjukCara()}catch(e){}
 SH.had=()=>P.tanah?4.45:5.1;
+/* kc: lorong dikunci dari saat melompat sampai mendarat, jadi leret yang senget tak ubah tempat hempas. Hanya seretan ke tepi yang jelas membukanya */
 SH.asal=(u=0)=>{SH.u=SH.u0=u;SH.x0=SH.x;I.jx=0};
-SH.mula=e=>{SH.id=e.pointerId;SH.x=SH.x0=e.clientX;SH.y=e.clientY;SH.u0=SH.u;SH.buf=[[G.t0,e.clientX,e.clientY]];SH.arah=0;SH.td=G.t0};
+SH.mula=e=>{SH.id=e.pointerId;SH.x=SH.x0=e.clientX;SH.y=e.clientY;SH.u0=SH.u;SH.buf=[[G.t0,e.clientX,e.clientY,SH.u]];SH.arah=0;SH.td=G.t0;SH.kx=e.clientX;if(P.tanah||G.siapa==='c')SH.kc=0};
 SH.golek=()=>{BY.tik();if(G.siapa==='m'){SH.mau=!SH.mau;if(SH.mau){I.lama=-9;I.kunci=false;lajuTurun();G.ajar.golek=G.ajar.kunci=true}I.kunci=SH.mau}else{const v=!I.kunci;if(v){I.lama=-9;lajuTurun();G.ajar.pecut=true}I.kunci=v}I.tekan=I.tahan=false;rupaButang()};
 /* atas: lompat, atau tepis kalau Cebun. Tak pernah menghempas */
 SH.atas=()=>{if(RUSH.aktif)return rushTekan();if(G.siapa==='c'){SH.lepasJunam();if(TPS.q){fxLeret(SH.x,SH.y,1,'c',-1.45);tepisJaya()}return}
@@ -2796,15 +2797,15 @@ SH.gerak=e=>{const d=GES.d[e.pointerId];if(d)d.g=Math.max(d.g,Math.hypot(e.clien
  if(GES.mod){if(e.pointerId!==GES.id)return;const dx=e.clientX-GES.x,dy=e.clientY-GES.y;$('fxK').style.setProperty('--dx',had(dx,-40,40)+'px');if(Math.hypot(dx,dy)>32){const ke=G.siapa,a=dx<0?-1:1;gesTamat();tukar(a);fxLeret(GES.x,GES.y,a,G.siapa===ke?'':G.siapa);SH.mula(e)}return}
  /* jari yang dah ada di skrin sebelum larian bermula terus dikira */
  if(SH.id===null){if((e.pointerType==='mouse'&&!e.buttons)||SH.btn.has(e.pointerId))return;SH.mula(e);return}if(e.pointerId!==SH.id)return;
- const x=e.clientX,y=e.clientY,q=SH.buf,lx=SH.x;SH.x=x;SH.y=y;q.push([G.t0,x,y]);while(q.length>2&&G.t0-q[0][0]>.14)q.shift();
+ const x=e.clientX,y=e.clientY,q=SH.buf,lx=SH.x;SH.x=x;SH.y=y;q.push([G.t0,x,y,SH.u]);while(q.length>2&&G.t0-q[0][0]>.14)q.shift();
  /* leret menegak dibaca dari titik paling jauh dalam 0.14 saat lepas. Berhenti atau patah balik: sedia untuk leret seterusnya */
  const had1=had(SK.h*.036,24,40);if(SH.arah&&((y-SH.yp)*SH.arah<-10||G.t0-SH.td>.3))SH.arah=0;if(SH.arah)SH.yp=SH.arah>0?Math.max(SH.yp,y):Math.min(SH.yp,y);
- let a=q[0],b=q[0];for(const p of q){if(p[2]>a[2])a=p;if(p[2]<b[2])b=p}const naik=a[2]-y,trn=y-b[2],tegak=(p,l)=>l>Math.abs(x-p[1])*1.15;
- const jadi1=(k)=>{SH.arah=k;SH.yp=y;SH.td=G.t0;q.length=0;q.push([G.t0,x,y]);k<0?SH.atas():SH.bawah()};
- if(naik>had1&&naik>trn&&SH.arah!==-1&&tegak(a,naik))jadi1(-1);else if(trn>had1&&trn>=naik&&SH.arah!==1&&tegak(b,trn))jadi1(1);
+ let a=q[0],b=q[0];for(const p of q){if(p[2]>a[2])a=p;if(p[2]<b[2])b=p}const naik=a[2]-y,trn=y-b[2],udr=G.siapa==='m'&&!P.tanah,tegak=(p,l)=>l>Math.abs(x-p[1])*(udr?.75:1.1);
+ const jadi1=(k,p)=>{SH.u=SH.u0=p[3];SH.x0=SH.kx=x;if(G.siapa==='m'&&(k<0||udr))SH.kc=1;SH.arah=k;SH.yp=y;SH.td=G.t0;q.length=0;q.push([G.t0,x,y,SH.u]);k<0?SH.atas():SH.bawah()};
+ if(naik>had1&&naik>trn&&SH.arah!==-1&&tegak(a,naik))jadi1(-1,a);else if(trn>had1&&trn>=naik&&SH.arah!==1&&tegak(b,trn))jadi1(1,b);
  if(SH.jn){SH.jy=Math.max(SH.jy,y);if(SH.jy-y>30)SH.lepasJunam()}
  /* seret ke tepi. Masa leret menegak, gerakan sisi yang kecil diabaikan supaya Maple tak terlari lorong */
- const f=q[0],vx=Math.abs(x-f[1]),vy=Math.abs(y-f[2]);if(vy>12&&vy>vx*1.3){SH.x0+=x-lx;return}
+ const f=q[0],vx=Math.abs(x-f[1]),vy=Math.abs(y-f[2]);if(SH.kc){if(G.siapa==='c'||P.tanah&&G.t0-SH.td>.2&&vy<9||Math.abs(x-SH.kx)>30&&vx>14&&vx>vy*1.7){SH.kc=0;SH.x0=lx;SH.u0=SH.u}else return}if(vy>12&&vy>vx*1.3){SH.x0+=x-lx;return}
  const L=SH.had(),t=SH.u0+(x-SH.x0)*SH.peka/Math.min(SK.w,520);SH.u=had(t,-L,L);if(t!==SH.u){SH.x0=x;SH.u0=SH.u}};
 SH.naik=e=>{SH.btn.delete(e.pointerId);const d=GES.d[e.pointerId];delete GES.d[e.pointerId];if(GES.mod&&e.pointerId===GES.id)GES.id=null;else if(d&&d.g<16&&G.t0-d.t<.26&&e.type==='pointerup'){GES.akhir=G.t0;GES.ax=d.x;GES.ay=d.y}if(e.pointerId===SH.id){SH.id=null;SH.lepasJunam()}};
 /* setiap langkah fizik: tuju garis yang jari tunjuk, dan luruskan semula sebelum terlajak */
@@ -2876,7 +2877,7 @@ const D={p:new T.Vector3(),f:new T.Vector3(0,0,-1),r:new T.Vector3(1,0,0),u:new 
 function kemasD(){putar(P.s,D.q);D.r.copy(rX);D.u.copy(rY);D.f.copy(rZ).negate();const h=haluan(P.s),a=-P.DX*Math.sin(h)-P.DZ*Math.cos(h),l=P.DX*Math.cos(h)-P.DZ*Math.sin(h);D.t.copy(D.f).multiplyScalar(a).addScaledVector(D.r,l);titik(P.s,P.u,P.y,D.p)}
 /* titik berhampiran pemain: depan, kanan, atas */
 const Dp=(f,r,u)=>DV[dvi=(dvi+1)%6].copy(D.p).addScaledVector(D.t,f).addScaledVector(D.r,r).addScaledVector(D.u,u);
-function letak(s){const h=haluan(s);for(const q of TR.halang)q.pecah=false;KU.t=0;G.tarik=0;P.s=s;P.u=0;titikF(s,0,P0);P.X=P0.x;P.Z=P0.z;P.y=tinggi(s);P.DX=-Math.sin(h);P.DZ=-Math.cos(h);P.sp=0;P.vy=P.vyT=0;P.tanah=true;P.yaw=h;P.pitch=0;P.pOff=0;P.udara=0;P.belok=0;P.puncak=P.y;G.siapa='m';G.ke=undefined;GL.k=0;GL.panik=0;I.kunci=false;I.tahan=I.tekan;P.lmp=false;HPS.on=false;HPS.rt=0;I.junam=false;kemasD();bersihSerang();tutupTepis();tutupRush();kamP.set=0;for(const j of jejakM)j.kosong();for(const j of jejakS)j.kosong();G.tolak=9;G.turbo=0;SH.asal();SH.jn=0;rupaButang()}
+function letak(s){const h=haluan(s);for(const q of TR.halang)q.pecah=false;KU.t=0;G.tarik=0;P.s=s;P.u=0;titikF(s,0,P0);P.X=P0.x;P.Z=P0.z;P.y=tinggi(s);P.DX=-Math.sin(h);P.DZ=-Math.cos(h);P.sp=0;P.vy=P.vyT=0;P.tanah=true;P.yaw=h;P.pitch=0;P.pOff=0;P.udara=0;P.belok=0;P.puncak=P.y;G.siapa='m';G.ke=undefined;GL.k=0;GL.panik=0;I.kunci=false;I.tahan=I.tekan;P.lmp=false;HPS.on=false;HPS.rt=0;I.junam=false;kemasD();bersihSerang();tutupTepis();tutupRush();kamP.set=0;for(const j of jejakM)j.kosong();for(const j of jejakS)j.kosong();G.tolak=9;G.turbo=0;SH.asal();SH.jn=SH.kc=0;rupaButang()}
 const P0=new T.Vector3();
 /* tali doh: bila terlepas ke luar trek, tali melekat ke trek dan sentap balik masuk */
 const TALI={k:0,l:0,s:0,u:0,t:new Tiub(16,7,new T.MeshBasicMaterial({color:0xffb648}),dunia)};TALI.t.lihat(false);
