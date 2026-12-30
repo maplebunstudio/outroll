@@ -1353,7 +1353,9 @@ const BUAT={meteor:isiMeteor,tangan:isiTangan,duri:isiDuri,tiang:isiNaga,bola:is
 const LGN=Array.from({length:7},()=>{const t=new Tiub(12,7,mDakwat,akarAsap);t.lihat(false);return{t,q:null}}),sinar=new Tiub(26,8,new T.MeshBasicMaterial({color:0x120a1c}),akarAsap),sinar2=new Tiub(26,8,new T.MeshBasicMaterial({color:0xff2e7e,transparent:true,opacity:.75}),akarAsap);for(const q of[sinar,sinar2])q.lihat(false);
 const NDN=11,NAGA=[0,1,2,3].map(()=>{const b=new Tiub(24,9,mDakwat,akarAsap,mGaris(.05,0x8a45e8)),d=new T.InstancedMesh(mDuriG,mPinkA,NDN);d.frustumCulled=false;d.visible=false;b.lihat(false);akarAsap.add(d);return{b,d,q:null}});
 const tapak=[];{const g=new T.CircleGeometry(1,26),p=g.attributes.position;for(let i=1;i<p.count;i++){const a=i*.9,r=1+Math.sin(a*2.1)*.16+Math.sin(a*3.7)*.12;p.setXY(i,p.getX(i)*r,p.getY(i)*r)}for(let i=0;i<7;i++){const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0x0d0616,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.visible=false;akarAsap.add(m);tapak.push({m,s:-1e9,u:0,kena:true})}}let iT=0;
-const rataS=(s,a=8)=>[-a,0,a].every(q=>adaTanah(s+q))&&!gaungDepan(s,44)&&!TR.halang.some(h=>Math.abs(h.s-s)<15)&&s<TR.tamat-25&&!dlmAksi(s)&&!PUL.some(q=>q.hidup&&Math.abs(q.s-s)<13);
+/* depan pintu SIMPAN / TERUS ialah kawasan tenang: tiada satu pun serangan di trek jatuh di situ, supaya pemain bebas pilih lorong */
+const dkPintu=s=>G.mode==='inf'&&!!TR.pt&&TR.pt.some(d=>s>d.s-75&&s<d.s+34),menujuPintu=()=>G.mode==='inf'&&!!TR.pt&&TR.pt.some(d=>d.s>P.s-2&&d.s-P.s<135);
+const rataS=(s,a=8)=>!dkPintu(s)&&[-a,0,a].every(q=>adaTanah(s+q))&&!gaungDepan(s,44)&&!TR.halang.some(h=>Math.abs(h.s-s)<15)&&s<TR.tamat-25&&!dlmAksi(s)&&!PUL.some(q=>q.hidup&&Math.abs(q.s-s)<13);
 /* tahap langit: gelombang (infiniti) atau nombor stage. Makin tinggi, asap terbang makin laju dan naga makin cepat keluar. */
 const tahapL=()=>G.mode==='inf'?Math.max(1,G.gel):1+(G.mode==='stage'?G.stage:0),lajuBola=()=>Math.min(44,13+(tahapL()-1)*(G.mode==='inf'?1.25:1.1)),lajuNaga=()=>1+.55*Math.min(1,(tahapL()-1)/21),
 /* trek: mulai gelombang 15 semua serangan makin cepat sedikit demi sedikit, dan tangan makin banyak serentak */
@@ -1361,7 +1363,7 @@ lajuTrek=()=>1+.4*had((tahapL()-14)/16,0,1),hadTangan=()=>{const n=tahapL();retu
 /* o: {s,e} tempat tepat, {L} masa amaran naga */
 function lancar(jenis,ke2=0,du,o){const q=PUL.find(q=>!q.hidup);if(!q)return false;const lj=Math.max(P.sp,20),lt=jenis==='garis'?1+(lajuTrek()-1)*.4:lajuTrek();let ln=null,s=P.s+lj*(LAMA[jenis]/lt+.28)+ke2,u=had(P.u+(Math.random()-.5)*3,-4,4),ng=null;const kl=lajuNaga(),vb=lajuBola();
  if(UDARA[jenis]){const g=gaungDi(P.s);if(!g||P.tanah||G.siapa!=='c'||RUSH.aktif)return false;if(jenis==='tiang'){ng=NAGA.find(n=>!n.q);if(!ng||!o)return false;s=o.s;u=o.u;if(s>g[1]-9)return false}else{s=P.s+(P.sp+vb)*1.62+ke2;if(P.s+lj*1.3>g[1]-6)return false;u=du===undefined?P.u+(Math.random()-.5)*7:P.u+du}}
- else if(jenis==='garis'){if(!P.tanah||[0,20,40,60].some(x=>!adaTanah(P.s+x))||gaungDepan(P.s,75))return false;if(PUL.some(x=>x.hidup&&x.jenis==='garis'))return false;s=P.s;u=had(P.u,-3.6,3.6)}
+ else if(jenis==='garis'){if(!P.tanah||menujuPintu()||[0,20,40,60].some(x=>!adaTanah(P.s+x))||gaungDepan(P.s,75))return false;if(PUL.some(x=>x.hidup&&x.jenis==='garis'))return false;s=P.s;u=had(P.u,-3.6,3.6)}
  else{let ok=false;if(o){s=o.s;ok=o.pasti||rataS(s)}else for(let i=0;i<5&&!ok;i++){if(rataS(s))ok=true;else s+=9}if(!ok)return false;if(jenis==='tangan'){if(!(o&&o.pasti)&&PUL.filter(x=>x.hidup&&x.jenis==='tangan').length>=hadTangan())return false;ln=LGN.find(x=>!x.q);if(!ln)return false}}
  q.hidup=true;q.jenis=jenis;q.t=0;q.s=s;q.u=u;q.kena=false;q.jadi=false;q.y=P.y+(jenis==='bola'?3:0);q.v=vb;q.kl=jenis==='tiang'?kl:1;q.L=o&&o.L||LAMA[jenis]/(UDARA[jenis]?1:lt);q.bk=o&&o.bk;q.ln=ln;if(ln)ln.q=q;q.m=q.model(jenis);q.ng=ng;if(ng)ng.q=q;q.k.scale.setScalar(1);const z=q.zon.material.uniforms;z.bulat.value=jenis==='meteor'?1:0;
  if(jenis==='meteor'){q.luas(s-3,s+3,u-3,u+3)}else if(jenis==='tangan'){q.e=o&&o.e||(P.u>.6?1:P.u<-.6?-1:Math.random()<.5?-1:1);q.u=q.e*3;q.luas(s-3.6,s+3.6,q.e>0?.1:-5.9,q.e>0?5.9:-.1)}else if(jenis==='duri')q.luas(s-1.5,s+1.5,-5.9,5.9);else if(jenis==='cakar'){q.e=Math.abs(P.u)<1.2?(Math.random()<.5?-1:1):Math.sign(P.u);q.u=q.e*2;q.luas(s-1.7,s+1.7,q.e>0?-1.9:-5.9,q.e>0?5.9:1.9)}else q.zon.visible=false;
@@ -1429,6 +1431,7 @@ function pengarah(d){if(!G.senarai.length)return;if(TR.tgn.length&&G.lambat>.9)j
   if(rd<pn){const t=susunNaga();if(t){G.serangT=t+(n>=20?.35:n>=10?lerp(.75,.45,(n-10)/10):lerp(1.5,.8,n/10))*(.8+Math.random()*.45);return}}
   if(!ok&&ada('bola')){const k=[0,14,28].find(bolaSelamat);if(k!==undefined){ok=lancar('bola',k);if(ok&&n>=6&&bolaSelamat(k+30))lancar('bola',k+30,(Math.random()<.5?-1:1)*(3+Math.random()*2));if(ok&&n>=15&&bolaSelamat(k+58))lancar('bola',k+58)}}
   const jr=n>=20?.62:n>=10?lerp(1.05,.72,(n-10)/10):lerp(2.3,1.2,n/10);G.serangT=ok?jr*(.8+Math.random()*.45):.22;return}
+ if(menujuPintu()){G.serangT=.4;return}
  /* dalam ladang tangan, biar tangan je yang menyerang */
  if(TR.tgn.some(t=>t.s>P.s-20&&t.s<P.s+90)){G.serangT=.4;return}
  const L=G.senarai.filter(j=>!UDARA[j]);let ok=false;if(L.length){let j=L[Math.random()*L.length|0];if(n>=15&&L.includes('tangan')&&Math.random()<.22)j='tangan';
@@ -2738,7 +2741,7 @@ function langkah(dt){
  {const q=gaungDi(s),b=q&&q[2]?Math.min(tinggi(s),tinggi(q[1])):tinggi(s);if(P.y<b-(adaTanah(s)&&P.y<b-2.2?6:44))jatuh()}}
 function asapMaju(d){const j=P.s-G.asap,as=Math.min(30.5,G.ga+(G.mode==='stage'?(G.cp+1)*.7:0))*(RUSH.aktif?.62:1)*KW.asap*(1+Math.min(.16,BW.a.length*.014)),cergas=P.tanah?P.sp>21:true,rp=P.tanah?9:7,jm=57-G.tahap*2.3;let v;
  if(G.terkam>0){G.terkam-=d;v=Math.max(P.sp+12,32);if(j<rp+1)v=cergas?P.sp-.5:as+4}
- else{G.tunggu-=d;v=j>jm?Math.max(as,P.sp+8):j>jm*.6?as+3:j<rp&&cergas?Math.min(as,P.sp-1.5):as;if(G.tunggu<=0&&j>15&&G.lambat>.9&&P.s>270&&!RUSH.aktif&&KU.t<=0)terkam()}
+ else{G.tunggu-=d;v=j>jm?Math.max(as,P.sp+8):j>jm*.6?as+3:j<rp&&cergas?Math.min(as,P.sp-1.5):as;if(G.tunggu<=0&&j>15&&G.lambat>.9&&P.s>270&&!RUSH.aktif&&KU.t<=0&&!menujuPintu())terkam()}
  if(G.tolak<.85-G.tahap*.045||G.lekit<.5)v=Math.min(v,as*.66);G.asap+=v*d;G.jangkau=lerp(G.jangkau,G.terkam>0?1:.12,1-Math.exp(-d*3))}
 function terkam(){G.terkam=3;G.tunggu=11+Math.random()*4-G.tahap*.35;BY.terkam()}
 /* tempat bangun semula mod Infiniti: mesti atas trek yang masih ada, jauh dari halangan, gaung dan aksi */
